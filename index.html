@@ -121,12 +121,17 @@
 
 <div class="count" id="count" aria-live="polite"></div>
 <ul id="list"></ul>
+<div class="empty" id="noresult" hidden>
+  <strong>검색 결과가 없어요</strong>
+  다른 번호나 상품명으로 찾아보세요.
+</div>
 <div class="empty" id="empty" hidden>
   <strong>아직 등록된 꿀템이 없어요</strong>
   링크 목록을 불러오지 못했어요. 잠시 후 페이지를 새로고침해 주세요.
 </div>
 
 <footer>
+  <p id="upd" hidden></p>
   <p>이 포스팅은 알리익스프레스 어필리에이트 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   <p>가격·배송·판매량은 알리익스프레스 기준이며, 시점에 따라 달라질 수 있어요.</p>
 </footer>
@@ -135,6 +140,7 @@
 const listEl = document.getElementById('list');
 const countEl = document.getElementById('count');
 const emptyEl = document.getElementById('empty');
+const noResultEl = document.getElementById('noresult');
 const qEl = document.getElementById('q');
 const clearEl = document.getElementById('clear');
 let items = [];
@@ -167,6 +173,8 @@ function render(){
   countEl.innerHTML = q
     ? `‘<b>${esc(qEl.value.trim())}</b>’ 검색 결과 <b>${shown.length}</b>개`
     : `전체 <b>${items.length}</b>개 · 새 꿀템은 맨 위에 올라와요`;
+
+  noResultEl.hidden = !(items.length > 0 && shown.length === 0);
 }
 
 async function load(){
@@ -176,6 +184,8 @@ async function load(){
     const data = await res.json();
     items = (data.items || []).slice().sort((a,b) => String(b.no).localeCompare(String(a.no)));
     emptyEl.hidden = items.length > 0;
+    const upd = document.getElementById('upd');
+    if(data.updated){ upd.textContent = `최근 업데이트 ${data.updated}`; upd.hidden = false; }
     render();
   }catch(e){
     countEl.textContent = '';
